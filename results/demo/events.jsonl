@@ -1,0 +1,8 @@
+{"event": "start", "seed": 0, "condition": "closed_loop", "model": "gemini-3.8-flash", "offset_mm": [0.0, 75.0, 0.0]}
+{"event": "lift", "attempt": 1, "held_truth": false, "bowl_shift_mm": 0.0, "finger_travel_mm": 0.9996612585707605}
+{"event": "vision_decision", "view": "lift_1", "status": "empty_grasp", "next_action": "REALIGN", "evidence": "全局图与腕部图中夹爪指尖均已闭合且内部为空，黑碗仍留在桌面上。"}
+{"event": "realign", "attempt": 1}
+{"event": "lift", "attempt": 2, "held_truth": true}
+{"event": "vision_decision", "view": "lift_2", "status": "held", "next_action": "PLACE", "evidence": "腕部图和全局图均显示夹爪指尖已稳固夹住黑碗边缘并将其抬离桌面。"}
+{"event": "place"}
+{"event": "finish", "seed": 0, "condition": "closed_loop", "disturbance": true, "first_lift_held": false, "success": true, "score": 100, "logical_steps": 4, "sim_steps": 1102, "retries": 1, "api_calls": 2, "error": "", "wall_seconds": 33.837}
