@@ -57,7 +57,8 @@ def inspect_pair(endpoint, model, key, folder):
     return {"status": status, "next_action": DECISIONS[status], "evidence": evidence}
 
 
-ENV_PATH = Path(__file__).resolve().with_name(".env")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+ENV_PATH = PROJECT_ROOT / ".env"
 CONFIG_NAMES = ("VLM_CHAT_URL", "VLM_MODEL", "VLM_API_KEY", "VLM_HTTPS_PROXY")
 BEARER_TOKEN = re.compile(r"[A-Za-z0-9._~+/-]+=*")
 
@@ -110,7 +111,7 @@ def load_vision_config():
 
 def main():
     endpoint, model, key = load_vision_config()
-    base = Path(__file__).resolve().parent / "outputs" / "vision_samples"
+    base = PROJECT_ROOT / "outputs" / "vision_samples"
     status_matches = True
     for label, expected in EXPECTED.items():
         try:
