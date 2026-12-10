@@ -1,0 +1,2 @@
+seed,condition,disturbance,fault,first_lift_held,first_lift_distractor_held,success,score,logical_steps,sim_steps,retries,api_calls,api_retries,error,wall_seconds
+0,closed_loop,True,wrong_object,False,True,True,100,7,1592,1,7,0,,38.867

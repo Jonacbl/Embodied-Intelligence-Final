@@ -168,6 +168,20 @@ cat "$demo_dir/trials.csv"
 
 可省略 `--instruction` 使用默认整句指令。若重跑，请使用新的输出目录。
 
+### 抓错恢复演示
+
+`--force-first-wrong-object` 将干扰碗移到可抓取的位置，并让机械臂首抓确实抬起干扰碗。视觉复核报告 `wrong_object` 时进入 `RETURN_DISTRACTOR`。若视觉决定与仿真接触状态冲突，系统补拍一次，再依据两只碗的接触状态选择恢复动作。确认夹爪只持有干扰碗后，机械臂将它移到桌面暂放区、松爪并退开。干扰碗放稳并完成视觉复核后，系统重新对准目标碗并重抓。对准步骤记录腕部相机光轴的落点误差，空夹爪且误差不超过 20 mm 时可用几何判据纠正视觉误判。
+
+```bash
+wrong_dir="outputs/wrong-object-$(date +%Y%m%d-%H%M%S)"
+bash src/run_vision.sh --closed-loop --seed 0 --force-first-wrong-object --output "$wrong_dir"
+cat "$wrong_dir/trials.csv"
+```
+
+查看 `first_lift_distractor_held` 和 `success`，并在 `seed_00_closed_loop/events.jsonl` 核对 `distractor_returned` 事件。一次错抓恢复计入一次重试，包含暂放干扰碗和重新对准两个逻辑动作。
+
+种子 0 实测首抓夹住干扰碗，一次恢复后将目标碗放到盘中。[抓错恢复试验 CSV](results/wrong-object-trial.csv)
+
 ## 5. 运行配对实验
 
 先用种子 0 和 1 试跑有扰动、无扰动两种场景，共 4 局。确认输出后，可运行完整的 15 个种子 × 2 组，共 30 局。
@@ -181,6 +195,25 @@ bash src/run_vision.sh --closed-loop --paired \
 ```
 
 每次评测会输出 `trials.csv`、初始状态 `seed_*_initial.npy`、共享规划目录及两组各自的事件日志与相机截图。历史结果可在 [results/](results/) 查看。
+
+### 摩擦与质量压力测试
+
+每次只改变一个变量。各档位和两组共用同一份初始状态和模型计划，自动关闭原配对实验中的首抓位置偏移。传入 `--only-seeds 0` 可先用一个场景试跑，去掉这项参数后会使用种子 0–14。
+
+```bash
+stress_id="$(date +%Y%m%d-%H%M%S)"
+bash src/run_vision.sh --closed-loop --paired --only-seeds 0 \
+  --stress-friction 0.10 0.95 1.40 --output "outputs/stress-friction-$stress_id"
+bash src/run_vision.sh --closed-loop --paired --only-seeds 0 \
+  --stress-mass 0.5 1 2 --output "outputs/stress-mass-$stress_id"
+```
+
+- **摩擦。** 修改目标碗表面的滑动摩擦系数。这个设置可能影响碗与桌面、夹爪和盘子的接触。桌面的滑动摩擦系数为 0.60，此场景等优先级的桌面与碗接触取两者的较大值。报告应同时列出设置值 `stress_value` 和抓取前实测的桌面接触值 `effective_table_sliding_friction`。
+- **质量。** 按档位同时缩放目标碗质量和转动惯量，保持其几何与质量分布比例。用 `target_mass_kg` 核对实际质量。
+
+各局的成功、阶段得分、逻辑步数、恢复次数和耗时保存在 `trials.csv`。抓取前的接触测量另存为 `stress_measurement` 事件。如果测量时没有桌面接触，CSV 中的接触值留空，事件中记录空列表。
+
+种子 0 的试跑中，摩擦三档的两组均成功。质量两倍时两组均因抓取或恢复过程中的接触检查失败。[摩擦试跑 CSV](results/friction-stress-trials.csv) · [质量试跑 CSV](results/mass-stress-trials.csv)
 
 ## 启动故障排查
 
@@ -201,6 +234,7 @@ bash src/run_vision.sh --closed-loop --paired \
 │   ├── run_gemini_vision.sh       # 兼容原启动脚本名
 │   ├── closed_loop.py             # 闭环控制与配对评测
 │   ├── task_protocol.py          # 任务拆解、逐步复核与响应校验
+│   ├── stress_test.py            # 目标碗摩擦与质量压力测试
 │   ├── vision_check.py            # 视觉 API 与模型响应校验
 │   ├── capture_vision_samples.py  # 双相机采集与可控抓空
 │   ├── control_smoke.py           # 机械臂逆运动学与关节控制

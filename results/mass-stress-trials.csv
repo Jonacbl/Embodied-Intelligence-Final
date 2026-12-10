@@ -1,0 +1,7 @@
+seed,condition,disturbance,fault,first_lift_held,first_lift_distractor_held,success,score,logical_steps,sim_steps,retries,api_calls,api_retries,error,stress_variable,stress_value,target_mass_kg,effective_table_sliding_friction,wall_seconds
+0,closed_loop,False,,True,False,True,100,3,682,0,3,0,,bowl_mass_scale,0.5,0.0027956482903999996,0.95,17.403
+0,control,False,,True,False,True,100,3,682,0,0,0,,bowl_mass_scale,0.5,0.0027956482903999996,0.95,11.516
+0,closed_loop,False,,True,False,True,100,3,683,0,3,0,,bowl_mass_scale,1.0,0.005591296580799999,0.95,17.61
+0,control,False,,True,False,True,100,3,683,0,0,0,,bowl_mass_scale,1.0,0.005591296580799999,0.95,11.431
+0,closed_loop,False,,False,False,False,0,4,287,1,4,0,"Unexpected robot contact: [['gripper0_finger1_collision', 'akita_black_bowl_1_g29'], ['gripper0_finger1_collision', 'akita_black_bowl_1_g30'], ['gripper0_finger1_collision', 'akita_black_bowl_1_g31'], ['gripper0_finger2_collision', 'akita_black_bowl_1_g29'], ['gripper0_finger2_collision', 'akita_black_bowl_1_g30'], ['gripper0_finger2_collision', 'akita_black_bowl_1_g31']]",bowl_mass_scale,2.0,0.011182593161599998,0.95,15.097
+0,control,False,,False,False,False,0,2,286,0,0,0,Both finger pads must contact the target bowl before lifting,bowl_mass_scale,2.0,0.011182593161599998,0.95,4.686

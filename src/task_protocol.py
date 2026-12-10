@@ -27,9 +27,13 @@ REVIEW_RULES = {
     ),
     "GRASP_LIFT": (
         "检查碗底相对桌面的高度、指尖是否夹着目标碗沿。抬起后碗仍可能在原来的水平位置。"
-        "目标碗离开桌面并被夹爪夹持为 held；目标碗仍接触桌面且指尖与碗分离为 empty_grasp。"
-        "能确认夹住另一只碗时用 wrong_object。",
-        {"held": "ADVANCE", "empty_grasp": "REALIGN", "wrong_object": "REALIGN"},
+        "最初位于桌面中央的目标碗被夹持为 held；两只碗都没有被夹爪夹持才是 empty_grasp。"
+        "若目标还在桌面、另一只碗随夹爪抬起，用 wrong_object。",
+        {"held": "ADVANCE", "empty_grasp": "REALIGN", "wrong_object": "RETURN_DISTRACTOR"},
+    ),
+    "RETURN_DISTRACTOR": (
+        "对照初始全局图，确认干扰碗已放到盘子外的桌面暂放区，夹爪已松开并退开，目标碗仍在桌面。",
+        {"returned": "REALIGN", "not_returned": "STOP"},
     ),
     "REALIGN": (
         "机械臂已尝试张开夹爪并移动到目标上方的预抓位置。用全局图确认目标仍在桌上，"
@@ -78,13 +82,15 @@ def review_step(connection, action, folder, initial_folder, *, grasp_views=None,
         views_prompt = (
             "第一张是整个任务开始前的全局图，第二张是当前全局图，第三张是当前腕部图。"
         )
+        paths = [reference, current, folder / "robot0_eye_in_hand.png"]
     else:
         reference, current = grasp_views
         views_prompt = (
-            "第一张是本次抓取前、黑碗已静置在桌面时的侧视图。"
-            "第二张是本次抓取结束后的同角度侧视图，第三张是当前腕部图。"
-            "第一张侧视图中央的碗是本次目标。"
+            "第一、二张分别是本次抓取前后同角度的目标碗侧视图，第三张是当前腕部图。"
+            "第一张侧视图中央的碗是目标。"
+            "任务开始时位于桌面中央的碗才是目标，腕部图中夹住的碗可能是干扰碗。"
         )
+        paths = [reference, current, folder / "robot0_eye_in_hand.png"]
     prompt = (
         f"你在复核 LIBERO 桌面机械臂的执行结果。{views_prompt}"
         f"待复核动作是 {action}。{criteria}"
@@ -95,7 +101,7 @@ def review_step(connection, action, folder, initial_folder, *, grasp_views=None,
     )
     result = request_json(
         *connection, prompt,
-        [image_part(reference), image_part(current), image_part(folder / "robot0_eye_in_hand.png")],
+        [image_part(path) for path in paths],
         on_retry=on_retry,
     )
     status = result.get("status")
