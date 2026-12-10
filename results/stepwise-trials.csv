@@ -1,0 +1,31 @@
+seed,condition,disturbance,first_lift_held,success,score,logical_steps,sim_steps,retries,api_calls,api_retries,error,wall_seconds
+0,closed_loop,True,False,True,100,5,1289,1,5,1,,58.148
+0,control,True,False,False,0,3,433,0,0,0,Lost the bowl while raising it to the travel height,6.884
+1,closed_loop,False,True,True,100,3,677,0,3,0,,31.164
+1,control,False,True,True,100,3,677,0,0,0,,11.439
+2,closed_loop,False,True,True,100,3,666,0,3,0,,34.439
+2,control,False,True,True,100,3,666,0,0,0,,11.371
+3,closed_loop,True,False,True,100,5,1283,1,5,0,,55.163
+3,control,True,False,False,0,3,433,0,0,0,Lost the bowl while raising it to the travel height,6.818
+4,closed_loop,False,True,True,100,3,672,0,3,0,,29.627
+4,control,False,True,True,100,3,672,0,0,0,,11.323
+5,closed_loop,False,True,True,100,3,647,0,3,0,,41.056
+5,control,False,True,True,100,3,647,0,0,0,,10.319
+6,closed_loop,True,False,True,100,5,1249,1,5,0,,53.955
+6,control,True,False,False,0,3,432,0,0,0,Lost the bowl while raising it to the travel height,6.753
+7,closed_loop,False,True,True,100,3,670,0,3,0,,33.253
+7,control,False,True,True,100,3,670,0,0,0,,10.95
+8,closed_loop,False,True,True,100,3,669,0,3,0,,32.477
+8,control,False,True,True,100,3,669,0,0,0,,10.745
+9,closed_loop,True,False,True,100,5,1261,1,5,1,,66.535
+9,control,True,False,False,0,3,433,0,0,0,Lost the bowl while raising it to the travel height,6.514
+10,closed_loop,False,True,True,100,3,640,0,3,0,,33.601
+10,control,False,True,True,100,3,640,0,0,0,,10.54
+11,closed_loop,False,True,True,100,3,669,0,3,0,,32.217
+11,control,False,True,True,100,3,669,0,0,0,,10.869
+12,closed_loop,True,False,True,100,5,1292,1,5,1,,56.589
+12,control,True,False,False,0,3,433,0,0,0,Lost the bowl while raising it to the travel height,6.588
+13,closed_loop,False,True,True,100,3,670,0,3,0,,32.179
+13,control,False,True,True,100,3,670,0,0,0,,10.877
+14,closed_loop,False,True,True,100,3,638,0,3,0,,29.096
+14,control,False,True,True,100,3,638,0,0,0,,10.175

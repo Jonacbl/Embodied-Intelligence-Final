@@ -58,6 +58,8 @@ class ArmControl:
         }
 
     def step_toward(self, position, rotation, gripper, *, allowed_contacts=(), allow_goal_reached=False):
+        if self.env.env.timestep >= self.env.env.horizon:
+            raise RuntimeError("Simulation step limit reached")
         current_pos, current_rot = self.pose()
         position_error = position - current_pos
         rotation_error = Rotation.from_matrix(rotation @ current_rot.T).as_rotvec()

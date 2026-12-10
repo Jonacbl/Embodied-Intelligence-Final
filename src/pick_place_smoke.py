@@ -8,6 +8,10 @@ from libero.libero import get_libero_path
 from libero.libero.envs.env_wrapper import ControlEnv
 
 
+class PlacementNeedsRegrasp(RuntimeError):
+    pass
+
+
 def place_in_plate(env, arm, rotation, allowed_contacts, *, release_clearance=0.013):
     bowl_id = env.env.obj_body_id[TARGET_BOWL]
     plate_id = env.env.obj_body_id["plate_1"]
@@ -23,7 +27,7 @@ def place_in_plate(env, arm, rotation, allowed_contacts, *, release_clearance=0.
         allowed_contacts=allowed_contacts,
     )
     if not env.env._check_grasp(gripper, bowl):
-        raise RuntimeError("Lost the bowl while raising it to the travel height")
+        raise PlacementNeedsRegrasp("Lost the bowl while raising it to the travel height")
 
     raised, _ = arm.pose()
     tool_offset = raised - arm.data.xpos[bowl_id]
@@ -34,14 +38,14 @@ def place_in_plate(env, arm, rotation, allowed_contacts, *, release_clearance=0.
         waypoint = raised + fraction * (above_plate - raised)
         arm.move_to_pose(waypoint, rotation, GRIPPER_CLOSED, allowed_contacts=allowed_contacts)
         if not env.env._check_grasp(gripper, bowl):
-            raise RuntimeError("Lost the bowl during horizontal transfer")
+            raise PlacementNeedsRegrasp("Lost the bowl during horizontal transfer")
     # LIBERO can mark the bowl on the plate before the fingers release it.
     arm.move_to_pose(
         release, rotation, GRIPPER_CLOSED,
         allowed_contacts=allowed_contacts, allow_goal_reached=True,
     )
     if not env.env._check_grasp(gripper, bowl):
-        raise RuntimeError("Lost the bowl before opening the gripper")
+        raise PlacementNeedsRegrasp("Lost the bowl before opening the gripper")
 
     for _ in range(25):
         arm.step_toward(
@@ -53,7 +57,7 @@ def place_in_plate(env, arm, rotation, allowed_contacts, *, release_clearance=0.
     for _ in range(20):
         arm.step_toward(above_plate, rotation, GRIPPER_OPEN, allow_goal_reached=True)
         if not env.check_success():
-            raise RuntimeError("LIBERO placement predicate did not stay true after retreat")
+            raise PlacementNeedsRegrasp("LIBERO placement predicate did not stay true after retreat")
 
     offset_mm = 1000 * np.linalg.norm(arm.data.xpos[bowl_id, :2] - arm.data.xpos[plate_id, :2])
     print(f"goal_reached=True bowl_plate_xy_offset_mm={offset_mm:.1f} stable_steps=20")

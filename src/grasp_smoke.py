@@ -11,12 +11,16 @@ from libero.libero.envs.env_wrapper import ControlEnv
 TARGET_BOWL = "akita_black_bowl_1"
 
 
+class GraspMiss(RuntimeError):
+    pass
+
+
 def save_view(sim, output, name):
     rgb = sim.render(width=480, height=480, camera_name="agentview")
     Image.fromarray(rgb[::-1]).save(output / name)
 
 
-def run_grasp_attempt(arm, target_position, allowed_contacts, *, descent_steps=1):
+def align_for_grasp(arm, target_position):
     # The Panda fingers move on the grip site's local X axis.
     # Point the site down with the fingers straddling the rim along world Y.
     rotation = np.array([[0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0]])
@@ -25,6 +29,11 @@ def run_grasp_attempt(arm, target_position, allowed_contacts, *, descent_steps=1
     start, _ = arm.pose()
     arm.move_to_pose(np.array([start[0], start[1], approach[2]]), rotation, GRIPPER_OPEN)
     arm.move_to_pose(approach, rotation, GRIPPER_OPEN)
+    return approach, grasp, rotation
+
+
+def run_grasp_attempt(arm, target_position, allowed_contacts, *, descent_steps=1):
+    approach, grasp, rotation = align_for_grasp(arm, target_position)
     for waypoint in np.linspace(approach, grasp, descent_steps + 1)[1:]:
         arm.move_to_pose(waypoint, rotation, GRIPPER_OPEN)
     for _ in range(25):
@@ -32,7 +41,7 @@ def run_grasp_attempt(arm, target_position, allowed_contacts, *, descent_steps=1
     return grasp, rotation
 
 
-def grasp_and_lift(env, arm, output):
+def grasp_and_lift(env, arm, output, *, before_grasp=None):
     bowl = env.env.obj_body_id[TARGET_BOWL]
     bowl_geoms = set(np.flatnonzero(arm.model.geom_bodyid == bowl))
     gripper = env.env.robots[0].gripper
@@ -52,6 +61,8 @@ def grasp_and_lift(env, arm, output):
 
     arm.set_gripper(GRIPPER_OPEN)
     initial_bowl_position = arm.data.xpos[bowl].copy()
+    if before_grasp is not None:
+        before_grasp(initial_bowl_position)
     save_view(env.sim, output, "01_before.png")
     grasp, rotation = run_grasp_attempt(arm, initial_bowl_position, allowed_contacts)
 
@@ -65,7 +76,7 @@ def grasp_and_lift(env, arm, output):
     grasp_pads = pads_touching_bowl()
     print(f"pads_on_close={len(grasp_pads)} finger_travel_mm={arm.gripper_travel() * 1000:.1f}")
     if grasp_pads != pad_ids:
-        raise RuntimeError("Both finger pads must contact the target bowl before lifting")
+        raise GraspMiss("Both finger pads must contact the target bowl before lifting")
 
     lift = grasp + np.array([0.0, 0.0, 0.065])
     arm.move_to_pose(lift, rotation, GRIPPER_CLOSED, allowed_contacts=allowed_contacts)
